@@ -15,7 +15,10 @@ function App() {
 
   // READ all users
   async function fetchUsers() {
-    const { data, error } = await supabase.from("users").select("*").order("created_at", { ascending: true });
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .order("created_at", { ascending: true });
     if (error) {
       console.error("Error fetching users:", error.message);
     } else {
@@ -77,53 +80,114 @@ function App() {
   }
 
   return (
-    <div style={{ maxWidth: "500px", margin: "20px auto", fontFamily: "Arial" }}>
-      <h1>Simple Login System</h1>
+    <div className="app-wrapper">
+      <div className="app-container">
+        {/* Header */}
+        <header className="header">
+          <div className="header-icon"></div>
+          <h1 className="header-title">Simple Login System</h1>
+          <p className="header-subtitle">
+            Manage users with Supabase + React
+          </p>
+        </header>
 
-      <form onSubmit={editingUser ? updateUser : createUser}>
-        <input
-          type="text"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={{ display: "block", margin: "5px 0", padding: "8px", width: "100%" }}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={{ display: "block", margin: "5px 0", padding: "8px", width: "100%" }}
-        />
-        <button type="submit" style={{ padding: "10px 15px", marginRight: "10px" }}>
-          {editingUser ? "Update User" : "Add User"}
-        </button>
-        {editingUser && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingUser(null);
-              setEmail("");
-              setPassword("");
-            }}
-            style={{ padding: "10px 15px" }}
-          >
-            Cancel
-          </button>
-        )}
-      </form>
+        {/* Form Card */}
+        <div className="form-card">
+          <h2 className="form-title">
+            {editingUser ? "Edit User" : "Add New User"}
+          </h2>
+          <form onSubmit={editingUser ? updateUser : createUser}>
+            <div className="input-group">
+              <label className="input-label">Email</label>
+              <div className="input-wrapper">
+                <span className="input-icon">📧</span>
+                <input
+                  type="text"
+                  placeholder="Enter email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="input-field"
+                />
+              </div>
+            </div>
 
-      <h2>Users</h2>
-      <ul style={{ listStyle: "none", padding: 0 }}>
-        {users.map((u) => (
-          <li key={u.id} style={{ marginBottom: "10px", borderBottom: "1px solid #ccc", paddingBottom: "5px" }}>
-            <strong>{u.email}</strong> ({u.password})
-            <br />
-            <button onClick={() => startEdit(u)} style={{ marginRight: "10px" }}>Edit</button>
-            <button onClick={() => deleteUser(u.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+            <div className="input-group">
+              <label className="input-label">Password</label>
+              <div className="input-wrapper">
+                <span className="input-icon">🔒</span>
+                <input
+                  type="password"
+                  placeholder="Enter password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="input-field"
+                />
+              </div>
+            </div>
+
+            <div className="button-group">
+              <button type="submit" className="btn btn-primary">
+                {editingUser ? "Update User" : "Add User"}
+              </button>
+              {editingUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingUser(null);
+                    setEmail("");
+                    setPassword("");
+                  }}
+                  className="btn btn-cancel"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+
+        {/* Users Card */}
+        <div className="users-card">
+          <h2 className="users-title">Users</h2>
+          {users.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon">📭</div>
+              <p className="empty-text">No users found</p>
+            </div>
+          ) : (
+            <div className="users-list">
+              {users.map((u) => (
+                <div key={u.id} className="user-item">
+                  <div className="user-info">
+                    <div className="user-email-row">
+                      <span className="user-icon-email">📧</span>
+                      <span className="user-email">{u.email}</span>
+                    </div>
+                    <div className="user-password-row">
+                      <span className="user-icon-lock">🔒</span>
+                      <span className="user-password">{u.password}</span>
+                    </div>
+                  </div>
+                  <div className="user-actions">
+                    <button
+                      onClick={() => startEdit(u)}
+                      className="btn-action btn-edit"
+                    >
+                      ✏️ Edit
+                    </button>
+                    <button
+                      onClick={() => deleteUser(u.id)}
+                      className="btn-action btn-delete"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
